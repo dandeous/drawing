@@ -4,14 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Doodle Dash</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <main id="screen-home">
   <div class="card">
-    <h1>🎨 Doodle Dash</h1>
+    <div class="logo">
+      <svg width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#1b1147" d="M9 0h2v1h1v2h-1v1h-1V3H9V2H8V1h1z"/>
+        <path fill="#ff4fa3" d="M9 1h2v2H9z"/>
+        <path fill="#1b1147" d="M8 2h1v1h1v1h1v1h-1v1H9v1H8v1H7v1H6v1H5v1H4v1H1v-1H0v-3h1V9h1V8h1V7h1V6h1V5h1V4h1V3h1z"/>
+        <path fill="#ffd93d" d="M7 3h1v1h1v1H8v1H7v1H6v1H5v1H4v1H3v1H2V9h1V8h1V7h1V6h1V5h1z"/>
+        <path fill="#fff6dc" d="M1 10h2v1H1z"/>
+        <path fill="#29d3ff" d="M0 11h1v1H0z"/>
+      </svg>
+      <h1>DOODLE<br><span>DASH</span></h1>
+    </div>
     <p class="muted">Draw it. Guess it. Up to 40 players.</p>
+    <div id="avatar-row" class="avatar-row"></div>
     <label>Your name
       <input id="inp-name" maxlength="16" placeholder="e.g. Sam" autocomplete="off">
     </label>
@@ -24,6 +38,7 @@
     <button id="btn-resume" class="hidden"></button>
     <p id="home-msg" class="msg"></p>
   </div>
+  <div class="home-art" aria-hidden="true"></div>
 </main>
 
 <div id="screen-game" class="hidden">
