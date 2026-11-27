@@ -48,6 +48,37 @@ let HS = null;            // host authoritative state
 let turnTimer = null, revealTimer = null, stateTimer = null, drawerTimer = null, hostGoneTimer = null;
 
 /* =====================================================================
+   Pixel avatars: a unique little 8x8 face generated from a name / id
+   ===================================================================== */
+const AV_COLOURS = ['#ff4fa3','#29d3ff','#ffd93d','#3ddc84','#ff8a3d','#8a5cff','#ff6b6b','#4dd0e1','#b2f05a','#f78fb3'];
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function avatar(key) {
+  let seed = hashStr(String(key));
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const skin = AV_COLOURS[Math.floor(rnd() * AV_COLOURS.length)];
+  let hair = AV_COLOURS[Math.floor(rnd() * AV_COLOURS.length)];
+  if (hair === skin) hair = '#1b1147';
+  const ink = '#1b1147';
+  let r = '';
+  const px = (x, y, c) => { r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`; };
+  const mirror = (x, y, c) => { px(x, y, c); px(7 - x, y, c); };
+  for (let y = 2; y <= 7; y++) for (let x = 1; x <= 3; x++) mirror(x, y, skin);   // face
+  for (let x = 1; x <= 3; x++) mirror(x, 1, skin);
+  const style = Math.floor(rnd() * 4);                                              // hair / hat
+  for (let x = 1; x <= 3; x++) mirror(x, 1, hair);
+  if (style >= 1) for (let x = 2; x <= 3; x++) mirror(x, 0, hair);
+  if (style === 2) { mirror(0, 2, hair); mirror(0, 3, hair); }
+  if (style === 3) { mirror(0, 1, hair); mirror(1, 0, hair); }
+  mirror(2, 4, ink);                                                                // eyes
+  const mouth = Math.floor(rnd() * 3);
+  if (mouth === 0) { px(3, 6, ink); px(4, 6, ink); }
+  else if (mouth === 1) { px(2, 6, ink); px(3, 6, '#fff'); px(4, 6, '#fff'); px(5, 6, ink); }
+  else { px(3, 6, ink); px(4, 6, ink); px(2, 5, ink); px(5, 5, ink); }
+  if (rnd() < 0.35) { mirror(1, 5, '#ff9fb8'); }                                    // blush
+  return `<svg class="av" viewBox="0 0 8 8" shape-rendering="crispEdges" width="32" height="32" aria-hidden="true">${r}</svg>`;
+}
+
+/* =====================================================================
    Guess matching (lenient)
    ===================================================================== */
 function norm(s) {
@@ -687,7 +718,8 @@ function renderScores() {
     const marks = (G.phase === 'drawing' && G.drawerId === r.id ? '✏️ ' : '') +
                   (G.phase !== 'lobby' && G.correct.includes(r.id) ? '✅ ' : '') +
                   (r.id === G.hostId ? '⭐ ' : '');
-    li.innerHTML = `<span class="nm">${marks}${esc(r.name)}</span><b>${r.score}</b>`;
+    if (G.phase === 'drawing' && G.correct.includes(r.id)) li.classList.add('guessed');
+    li.innerHTML = `<span class="who">${avatar(r.id)}<span class="nm">${marks}${esc(r.name)}</span></span><b>${r.score}</b>`;
     ol.appendChild(li);
   });
 }
@@ -723,17 +755,17 @@ function renderOverlay() {
       if (S.isHost) $('#btn-start').addEventListener('click', hostStart);
     }
     $('#lobbyCount').textContent = S.players.length;
-    $('#lobbyPlayers').innerHTML = S.players.map(p => `<span class="chip">${p.isHost ? '⭐ ' : ''}${esc(p.name)}</span>`).join('');
+    $('#lobbyPlayers').innerHTML = S.players.map(p => `<span class="chip">${avatar(p.id)}${p.isHost ? '⭐ ' : ''}${esc(p.name)}</span>`).join('');
     return;
   }
 
   // end screen
   o.dataset.mode = key;
   const ids = Object.keys(G.scores);
-  const rows = ids.map(id => ({ name: nameOf(id), score: G.scores[id] || 0 })).sort((a, b) => b.score - a.score);
+  const rows = ids.map(id => ({ id, name: nameOf(id), score: G.scores[id] || 0 })).sort((a, b) => b.score - a.score);
   const medals = ['🥇', '🥈', '🥉'];
   o.innerHTML = `<div class="ov-card"><h2>🏆 Final scores</h2>
-    <div class="podium">${rows.map((r, i) => `<div class="pr${i === 0 ? ' first' : ''}"><span>${medals[i] || (i + 1) + '.'} ${esc(r.name)}</span><b>${r.score}</b></div>`).join('')}</div>
+    <div class="podium">${rows.map((r, i) => `<div class="pr${i === 0 ? ' first' : ''}"><span>${medals[i] || (i + 1) + '.'} ${avatar(r.id)} ${esc(r.name)}</span><b>${r.score}</b></div>`).join('')}</div>
     ${S.isHost ? '<button id="btn-again" class="primary">Back to lobby</button>' : '<p class="muted">Waiting for the host…</p>'}</div>`;
   if (S.isHost) $('#btn-again').addEventListener('click', () => { HS.phase = 'lobby'; HS.drawerId = null; HS.correct = []; broadcastState(); });
 }
@@ -811,7 +843,13 @@ function readName() {
   return n;
 }
 
+function renderHomeAvatars() {
+  const row = $('#avatar-row');
+  const seeds = [myId, 'a1', 'b2', 'c3', 'd4'];
+  row.innerHTML = seeds.map(s => avatar(s)).join('');
+}
 function initHome() {
+  renderHomeAvatars();
   $('#inp-name').value = S.me.name;
   const q = new URLSearchParams(location.search).get('room');
   if (q) $('#inp-code').value = q.toUpperCase().slice(0, 6);
