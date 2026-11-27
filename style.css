@@ -1,0 +1,103 @@
+:root{
+  --bg:#f3f0ff; --card:#fff; --ink:#1f1a3d; --muted:#77739a; --line:#e3def8;
+  --accent:#6c4cff; --accent-ink:#fff; --good:#1fa971; --bad:#e5484d; --warn:#f5a524;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;border-radius:10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button.small{padding:5px 9px;font-size:.85rem}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0}
+
+/* ---------- Home ---------- */
+#screen-home{min-height:100dvh;display:grid;place-items:center;padding:16px}
+.card{background:var(--card);padding:28px;border-radius:20px;width:min(420px,100%);box-shadow:0 10px 40px rgba(60,40,160,.12);display:grid;gap:12px}
+.card h1{margin:0}
+.card label{display:grid;gap:6px;font-weight:600}
+.row{display:flex;gap:8px}
+.row input{flex:1;text-transform:uppercase;letter-spacing:.15em;text-align:center}
+.or{text-align:center;color:var(--muted);font-size:.9rem}
+.msg{margin:0;min-height:1.2em;color:var(--bad);font-size:.9rem}
+
+/* ---------- Game layout ---------- */
+#screen-game{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+#topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tb-left,.tb-right{display:flex;align-items:center;gap:8px}
+.roomtag b{letter-spacing:.15em;font-size:1.1rem}
+.hint{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.5rem;font-weight:700;letter-spacing:.12em;text-align:center;flex:1;min-width:140px;white-space:pre-wrap}
+.timer{font-size:1.4rem;font-weight:800;min-width:3.2em;text-align:right}
+.timer.low{color:var(--bad)}
+.banner{padding:8px 14px;background:#ece8ff;text-align:center;font-weight:600;min-height:2.3em}
+.banner:empty{display:none}
+.banner.me{background:var(--accent);color:#fff}
+.banner.good{background:#d8f5e8;color:#0d6b45}
+.banner.warn{background:#fff1d6;color:#8a5a00}
+.banner .word{font-size:1.25rem;letter-spacing:.08em;margin-left:6px}
+
+#layout{display:grid;grid-template-columns:210px minmax(0,1fr) 300px;gap:12px;padding:12px;min-height:0}
+#left,#right{background:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;min-height:0;border:1px solid var(--line)}
+#left h3,#right h3{margin:0 0 8px;font-size:.95rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#stage{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;align-items:center;overflow:auto}
+
+.canvas-wrap{position:relative;width:min(100%,calc((100dvh - 250px) * 4 / 3));aspect-ratio:4/3;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(60,40,160,.15);overflow:hidden;flex:none}
+#board{width:100%;height:100%;display:block;background:#fff}
+#board.drawable{cursor:crosshair;touch-action:none}
+.cover,.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
+.cover{background:#ece8ff;font-size:1.4rem;font-weight:700}
+.overlay{background:rgba(255,255,255,.95);overflow:auto}
+.ov-card{width:min(520px,100%);display:grid;gap:10px;justify-items:center}
+.ov-card h2{margin:0}
+.bigcode{font-size:2.6rem;font-weight:900;letter-spacing:.25em;color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:140px;overflow:auto}
+.chip{background:#ece8ff;border-radius:999px;padding:4px 10px;font-size:.9rem}
+.settings{display:grid;grid-template-columns:auto auto;gap:8px 14px;align-items:center;text-align:left;margin-top:6px}
+.settings .full{grid-column:1/-1}
+.podium{display:grid;gap:6px;width:100%}
+.podium .pr{display:flex;justify-content:space-between;background:#f7f5ff;border-radius:10px;padding:8px 12px}
+.podium .pr.first{background:#fff3c4;font-weight:800;font-size:1.15rem}
+
+/* ---------- Tools ---------- */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;width:min(100%,calc((100dvh - 250px) * 4 / 3))}
+.palette{display:flex;flex-wrap:wrap;gap:5px;max-width:360px}
+.swatch{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #bbb;padding:0;cursor:pointer}
+.swatch.active{box-shadow:0 0 0 3px var(--accent)}
+.custom input{width:36px;height:34px;padding:0;border-radius:8px;cursor:pointer}
+.toolbtns{display:flex;flex-wrap:wrap;gap:6px}
+.tool.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.size{display:flex;align-items:center;gap:8px}
+.sizeprev{display:inline-grid;place-items:center;width:64px;height:64px}
+.sizeprev i{display:block;border-radius:50%;background:#000}
+
+/* ---------- Scores + chat ---------- */
+#scores{list-style:none;margin:0;padding:0;overflow:auto;display:grid;gap:4px;align-content:start}
+#scores li{display:flex;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:8px;background:#f7f5ff;font-size:.92rem}
+#scores li.absent{opacity:.45}
+#scores li.drawer{background:#e4defe;font-weight:700}
+#scores li.me{outline:2px solid var(--accent)}
+#scores .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px;font-size:.93rem;min-height:120px;padding-right:2px}
+#chat .m b{color:var(--accent)}
+#chat .sys{color:var(--muted);font-style:italic}
+#chat .good{color:var(--good);font-weight:700}
+#chatform{display:flex;gap:6px;margin-top:8px}
+#chatform input{flex:1}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f1a3d;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.show{opacity:1}
+
+/* ---------- Small screens ---------- */
+@media (max-width:980px){
+  #screen-game{height:auto;min-height:100dvh;display:block}
+  #layout{grid-template-columns:1fr;display:flex;flex-direction:column}
+  #stage{order:1;overflow:visible}
+  #right{order:2;height:320px}
+  #left{order:3}
+  .canvas-wrap,.tools{width:100%}
+  .hint{font-size:1.2rem;order:3;flex-basis:100%}
+}

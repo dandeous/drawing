@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doodle Dash</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="screen-home">
+  <div class="card">
+    <h1>🎨 Doodle Dash</h1>
+    <p class="muted">Draw it. Guess it. Up to 40 players.</p>
+    <label>Your name
+      <input id="inp-name" maxlength="16" placeholder="e.g. Sam" autocomplete="off">
+    </label>
+    <button id="btn-host" class="primary">Host a new game</button>
+    <div class="or">or join a game</div>
+    <div class="row">
+      <input id="inp-code" maxlength="6" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters">
+      <button id="btn-join">Join</button>
+    </div>
+    <button id="btn-resume" class="hidden"></button>
+    <p id="home-msg" class="msg"></p>
+  </div>
+</main>
+
+<div id="screen-game" class="hidden">
+  <header id="topbar">
+    <div class="tb-left">
+      <span class="roomtag">Room <b id="roomcode"></b></span>
+      <button id="btn-copy" class="small">Copy invite link</button>
+    </div>
+    <div id="hint" class="hint"></div>
+    <div class="tb-right">
+      <span id="roundinfo" class="muted"></span>
+      <span id="timer" class="timer"></span>
+      <button id="btn-skip" class="small hidden">Skip turn</button>
+      <button id="btn-endgame" class="small hidden">End game</button>
+      <button id="btn-leave" class="small">Leave</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner"></div>
+
+  <div id="layout">
+    <aside id="left">
+      <h3>Scores</h3>
+      <ol id="scores"></ol>
+    </aside>
+
+    <section id="stage">
+      <div class="canvas-wrap">
+        <canvas id="board" width="800" height="600"></canvas>
+        <div id="cover" class="cover hidden"></div>
+        <div id="overlay" class="overlay hidden"></div>
+      </div>
+
+      <div id="tools" class="tools hidden">
+        <div id="palette" class="palette"></div>
+        <label class="custom" title="Custom colour">
+          <input type="color" id="customColor" value="#000000">
+        </label>
+        <div class="toolbtns">
+          <button data-tool="brush" class="tool active">✏️ Brush</button>
+          <button data-tool="fill" class="tool">🪣 Fill</button>
+          <button data-tool="eraser" class="tool">🧽 Eraser</button>
+          <button id="btn-clear">🗑 Clear</button>
+          <button id="btn-swap">🔄 New word</button>
+        </div>
+        <label class="size">Size
+          <input type="range" id="size" min="2" max="60" value="8">
+          <span id="sizeprev" class="sizeprev"></span>
+        </label>
+      </div>
+    </section>
+
+    <aside id="right">
+      <h3>Chat &amp; guesses</h3>
+      <div id="chat"></div>
+      <form id="chatform" autocomplete="off">
+        <input id="chatinput" maxlength="60" placeholder="Type your guess…">
+        <button class="primary">Send</button>
+      </form>
+    </aside>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="words.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
