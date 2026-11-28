@@ -483,8 +483,8 @@ function nextTurn() {
 function endTurn(reason) {
   if (!HS || HS.phase !== 'drawing') return;
   clearTimeout(turnTimer); clearTimeout(drawerTimer);
-  const frac = Math.min(1, HS.correct.length / Math.max(1, HS.guessersCount));
-  const pts = reason === 'left' ? 0 : Math.round(2000 * frac);
+  // Drawer scores a 500 base plus 100 for every player who guessed it correctly
+  const pts = reason === 'left' ? 0 : 500 + 100 * HS.correct.length;
   HS.scores[HS.drawerId] = (HS.scores[HS.drawerId] || 0) + pts;
   HS.lastDrawerPts = pts; HS.lastReason = reason; HS.phase = 'reveal';
   HS.revealEndsAt = Date.now() + REVEAL_MS;
@@ -880,13 +880,28 @@ $('#btn-copy').addEventListener('click', async () => {
   const url = location.origin + location.pathname + '?room=' + S.code;
   try { await navigator.clipboard.writeText(url); toast('Invite link copied!'); } catch (e) { toast(url); }
 });
-$('#btn-leave').addEventListener('click', () => {
-  if (S.isHost && !confirm('Leave and end the game for everyone?')) return;
-  if (S.isHost) { lsDel('dg_host_active'); lsDel('dg_host_' + S.code); }
-  leaveRoom('');
+// In-page confirm box (the browser's confirm() is blocked when the game is embedded in another page)
+function askConfirm(message, yesLabel) {
+  return new Promise((resolve) => {
+    const m = $('#modal');
+    $('#modal-text').textContent = message;
+    $('#modal-yes').textContent = yesLabel || 'Yes';
+    m.classList.remove('hidden');
+    const done = (v) => { m.classList.add('hidden'); $('#modal-yes').onclick = null; $('#modal-no').onclick = null; resolve(v); };
+    $('#modal-yes').onclick = () => done(true);
+    $('#modal-no').onclick = () => done(false);
+  });
+}
+$('#btn-leave').addEventListener('click', async () => {
+  if (S.isHost && !(await askConfirm('Leave and end the game for everyone?', 'Leave'))) return;
+  const code = S.code;
+  if (S.isHost) { lsDel('dg_host_active'); lsDel('dg_host_' + code); }
+  try { leaveRoom(''); } catch (e) { console.error(e); }
+  // Reload to a clean home screen so nothing from the old game is left behind
+  setTimeout(() => { try { location.replace(location.pathname); } catch (e) { location.reload(); } }, 50);
 });
 $('#btn-skip').addEventListener('click', () => { if (S.isHost && HS && HS.phase === 'drawing') endTurn('skip'); });
-$('#btn-endgame').addEventListener('click', () => { if (S.isHost && confirm('End the game now and show final scores?')) endGame(); });
+$('#btn-endgame').addEventListener('click', async () => { if (S.isHost && await askConfirm('End the game now and show final scores?', 'End game')) endGame(); });
 
 buildTools();
 initHome();
