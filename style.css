@@ -185,3 +185,9 @@ input:focus,select:focus{outline:none;border-color:var(--purple);box-shadow:0 0 
   .hint{font-size:22px;order:3;flex-basis:100%}
   .card h1{font-size:28px}
 }
+
+/* ---------- In-page confirm box ---------- */
+.modal{position:fixed;inset:0;background:rgba(43,31,107,.55);display:grid;place-items:center;z-index:100;padding:16px}
+.modal-box{background:var(--cream);border-radius:24px;padding:24px;width:min(380px,100%);text-align:center;box-shadow:0 10px 0 rgba(43,31,107,.25),0 18px 40px rgba(0,0,0,.35);animation:pop .2s ease-out}
+.modal-box p{margin:0 0 18px;font-size:20px;font-weight:600}
+.modal-btns{display:flex;gap:10px;justify-content:center}
