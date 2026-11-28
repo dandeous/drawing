@@ -25,7 +25,7 @@ Static site (HTML/CSS/JS). Supabase Realtime carries the drawing, guesses and sc
 ## Scoring
 
 - Guesser: `1000 x (time remaining / total time)`, so 1000 for an instant guess down to 0 at the buzzer.
-- Drawer: `2000 x (players who guessed / players guessing that round)`, up to 2000.
+- Drawer: 500 base points plus 100 for every player who guesses it correctly.
 
 ## Drawing tools
 
